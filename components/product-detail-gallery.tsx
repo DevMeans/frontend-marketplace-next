@@ -76,44 +76,66 @@ export function ProductDetailGallery({ productName, images, fallbackImageUrl }: 
   }, [galleryImages, selectedImageKey]);
 
   return (
-    <div className="gallery-stage">
+    <div className="product-detail-gallery">
       {galleryImages.length > 0 ? (
-        <div className="thumb-rail">
+        <div className="desktop-gallery-grid">
           {galleryImages.map((image, index) => (
-            <button
-              key={image.id}
-              type="button"
-              className={`thumb-btn ${selectedImageKey === getGalleryKey(image) ? 'active' : ''}`}
-              onClick={() => setSelectedImageKey(getGalleryKey(image))}
-            >
+            <figure key={`desktop-${image.id}`} className={`desktop-gallery-frame ${index === 0 ? 'featured' : ''}`}>
               {image.type === 'image' && image.url ? (
                 <MarketplaceImage
                   src={image.url}
                   alt={buildProductImageAlt(productName, `vista ${index + 1}`)}
-                  width={72}
-                  height={72}
-                  sizes="72px"
-                  loading="lazy"
+                  width={980}
+                  height={1220}
+                  sizes="(max-width: 1200px) 50vw, 48vw"
+                  priority={index === 0}
+                  loading={index === 0 ? undefined : 'lazy'}
                 />
               ) : null}
-            </button>
+            </figure>
           ))}
         </div>
       ) : null}
 
-      <div className="main-image">
-        {selectedImage?.type === 'image' && selectedImage.url ? (
-          <MarketplaceImage
-            src={selectedImage.url}
-            alt={buildProductImageAlt(productName, 'imagen principal')}
-            width={980}
-            height={1220}
-            sizes="(max-width: 720px) calc(100vw - 92px), (max-width: 1200px) calc(100vw - 500px), 760px"
-            priority
-          />
-        ) : (
-          <div className="catalog-state">Sin imagen principal</div>
-        )}
+      <div className="gallery-stage">
+        {galleryImages.length > 0 ? (
+          <div className="thumb-rail">
+            {galleryImages.map((image, index) => (
+              <button
+                key={image.id}
+                type="button"
+                className={`thumb-btn ${selectedImageKey === getGalleryKey(image) ? 'active' : ''}`}
+                onClick={() => setSelectedImageKey(getGalleryKey(image))}
+              >
+                {image.type === 'image' && image.url ? (
+                  <MarketplaceImage
+                    src={image.url}
+                    alt={buildProductImageAlt(productName, `vista ${index + 1}`)}
+                    width={72}
+                    height={72}
+                    sizes="72px"
+                    loading="lazy"
+                  />
+                ) : null}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        <div className="main-image">
+          {selectedImage?.type === 'image' && selectedImage.url ? (
+            <MarketplaceImage
+              src={selectedImage.url}
+              alt={buildProductImageAlt(productName, 'imagen principal')}
+              width={980}
+              height={1220}
+              sizes="(max-width: 720px) calc(100vw - 92px), (max-width: 1200px) calc(100vw - 500px), 760px"
+              priority
+            />
+          ) : (
+            <div className="catalog-state">Sin imagen principal</div>
+          )}
+        </div>
       </div>
     </div>
   );

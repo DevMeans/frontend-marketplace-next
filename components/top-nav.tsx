@@ -24,9 +24,17 @@ export function TopNav() {
 
   return (
     <header className="mk-topbar">
-      <Link href="/marketplace" className="brand">
-        Marketplace B2B
-      </Link>
+      <div className="mk-mobile-bar">
+        <Link href="/marketplace" className="brand">
+          Marketplace B2B
+        </Link>
+        <div className="mk-mobile-icons" aria-label="Accesos rapidos">
+          <Link href="/marketplace" aria-label="Buscar productos"><span className="mk-icon mk-icon-search" aria-hidden="true" /></Link>
+          <Link href="/marketplace/auth" aria-label="Mi cuenta"><span className="mk-icon mk-icon-user" aria-hidden="true" /></Link>
+          <Link href="/marketplace/cart" aria-label={`Pedido con ${units} unidades`}><span className="mk-icon mk-icon-bag" aria-hidden="true" /></Link>
+          <Link href="/marketplace" aria-label="Menu"><span className="mk-icon mk-icon-menu" aria-hidden="true" /></Link>
+        </div>
+      </div>
 
       <div className="mk-topbar-actions">
         <nav className="mk-nav">

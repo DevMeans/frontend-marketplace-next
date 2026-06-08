@@ -227,23 +227,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
   return (
     <section className="detail-page">
-      <header className="detail-head">
-        <div>
-          <Link href="/marketplace" className="back-link">Volver al catalogo</Link>
-          <h1>{product.name}</h1>
-          <p className="detail-meta">
-            {product.category?.name || 'Sin categoria'} -{' '}
-            {hasRange
-              ? `${formatCurrencyPEN(product.minPrice)} - ${formatCurrencyPEN(product.maxPrice)}`
-              : formatCurrencyPEN(product.minPrice)}
-          </p>
-          <p className={`detail-availability ${availability !== 'Disponible' ? 'warning' : ''}`}>
-            {availability}
-          </p>
-        </div>
-        <ProductCartChip />
-      </header>
-
       <div className="detail-layout">
         <aside className="gallery-panel">
           <ProductDetailGallery
@@ -255,6 +238,22 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         </aside>
 
         <section className="offer-panel">
+          <header className="detail-head">
+            <div>
+              <Link href="/marketplace" className="back-link">Volver al catalogo</Link>
+              <h1>{product.name}</h1>
+              <p className="detail-meta">
+                {product.category?.name || 'Sin categoria'} -{' '}
+                {hasRange
+                  ? `${formatCurrencyPEN(product.minPrice)} - ${formatCurrencyPEN(product.maxPrice)}`
+                  : formatCurrencyPEN(product.minPrice)}
+              </p>
+              <p className={`detail-availability ${availability !== 'Disponible' ? 'warning' : ''}`}>
+                {availability}
+              </p>
+            </div>
+            <ProductCartChip />
+          </header>
           <ProductDetailPurchase product={product} />
         </section>
 
