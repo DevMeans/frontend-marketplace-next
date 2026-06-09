@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ApiRequestError } from '@/lib/marketplace-api';
@@ -25,6 +25,12 @@ export function MarketplaceAuthPageClient() {
     () => String(searchParams.get('returnUrl') || '/marketplace'),
     [searchParams],
   );
+
+  useEffect(() => {
+    if (searchParams.get('mode') === 'register') {
+      setMode('register');
+    }
+  }, [searchParams]);
 
   const submit = async () => {
     setErrorMessage('');

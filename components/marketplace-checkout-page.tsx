@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ApiRequestError, createMarketplaceOrder, getCheckoutPaymentMethods, getStores } from '@/lib/marketplace-api';
@@ -13,6 +13,7 @@ export function MarketplaceCheckoutPageClient() {
   const router = useRouter();
   const auth = useMarketplaceAuth();
   const cart = useMarketplaceCart();
+  const autofilledUserIdRef = useRef<number | null>(null);
 
   const [stores, setStores] = useState<MarketplacePublicStore[]>([]);
   const [loadingStores, setLoadingStores] = useState(false);
@@ -47,6 +48,13 @@ export function MarketplaceCheckoutPageClient() {
     () => cart.subtotal + tax,
     [cart.subtotal, tax],
   );
+  const authDisplayName = useMemo(() => {
+    if (!auth.user) {
+      return '';
+    }
+
+    return `${auth.user.firstName || ''} ${auth.user.lastName || ''}`.trim() || auth.user.email;
+  }, [auth.user]);
 
   useEffect(() => {
     if (!auth.hydrated) {
@@ -57,16 +65,19 @@ export function MarketplaceCheckoutPageClient() {
       return;
     }
 
-    if (!clientName.trim()) {
-      setClientName(`${auth.user.firstName || ''} ${auth.user.lastName || ''}`.trim());
+    const userId = Number(auth.user.id || 0);
+    if (autofilledUserIdRef.current === userId) {
+      return;
     }
-    if (!clientPhone.trim()) {
-      setClientPhone(auth.user.phone || '');
-    }
-    if (!clientEmail.trim()) {
-      setClientEmail(auth.user.email || '');
-    }
-  }, [auth.hydrated, auth.isAuthenticated, auth.user, clientEmail, clientName, clientPhone]);
+
+    autofilledUserIdRef.current = userId;
+    const fullName = `${auth.user.firstName || ''} ${auth.user.lastName || ''}`.trim();
+
+    setClientName((current) => current.trim() ? current : fullName);
+    setClientPhone((current) => current.trim() ? current : auth.user?.phone || '');
+    setClientEmail((current) => current.trim() ? current : auth.user?.email || '');
+    setDeliveryAddress((current) => current.trim() ? current : auth.user?.address || '');
+  }, [auth.hydrated, auth.isAuthenticated, auth.user]);
 
   useEffect(() => {
     let active = true;
@@ -148,11 +159,11 @@ export function MarketplaceCheckoutPageClient() {
     cart.setSelectedPaymentMethodId(paymentMethodId);
   };
 
-  const submitOrder = async () => {
+  const submitOrder = async (allowGuestCheckout = false) => {
     setErrorMessage('');
     setShowGuestRegistrationPrompt(false);
 
-    if (!auth.isAuthenticated && !guestCheckoutConfirmed) {
+    if (!auth.isAuthenticated && !guestCheckoutConfirmed && !allowGuestCheckout) {
       setShowGuestRegistrationPrompt(true);
       return;
     }
@@ -249,7 +260,7 @@ export function MarketplaceCheckoutPageClient() {
   const continueAsGuest = () => {
     setGuestCheckoutConfirmed(true);
     setShowGuestRegistrationPrompt(false);
-    void submitOrder();
+    void submitOrder(true);
   };
 
   if (!cart.hydrated || !auth.hydrated) {
@@ -292,6 +303,22 @@ export function MarketplaceCheckoutPageClient() {
         >
           <section>
             <h2>Datos del cliente</h2>
+            {auth.isAuthenticated ? (
+              <div className="checkout-account-notice registered">
+                <strong>Hola, {authDisplayName || 'cliente'}.</strong>
+                <p>Autocompletamos tus datos para este pedido.</p>
+                <Link href="/marketplace/account">Actualizar mi perfil</Link>
+              </div>
+            ) : (
+              <div className="checkout-account-notice guest">
+                <strong>No estas registrado.</strong>
+                <p>Puedes registrarte aqui para guardar tus datos y revisar tus pedidos.</p>
+                <div className="checkout-account-actions">
+                  <Link href="/marketplace/auth?mode=register&returnUrl=%2Fmarketplace%2Fcheckout">Registrarte aqui</Link>
+                  <Link href="/marketplace/auth?returnUrl=%2Fmarketplace%2Fcheckout">Iniciar sesion</Link>
+                </div>
+              </div>
+            )}
             <label>
               Nombres y apellidos *
               <input type="text" value={clientName} onChange={(event) => setClientName(event.target.value)} />

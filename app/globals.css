@@ -2235,6 +2235,33 @@ body {
   margin: 0;
 }
 
+.account-view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.account-view-tabs button {
+  border: 1px solid var(--mk-border);
+  border-radius: 8px;
+  background: #f5f8fd;
+  color: var(--mk-text);
+  cursor: pointer;
+  font-weight: 800;
+  padding: 0.55rem 0.85rem;
+}
+
+.account-view-tabs button.active {
+  border-color: var(--mk-primary);
+  background: var(--mk-primary);
+  color: #ffffff;
+}
+
+.account-view-panel {
+  display: grid;
+  gap: 1rem;
+}
+
 .small-muted {
   margin: 0;
   color: var(--mk-muted);
@@ -2392,9 +2419,9 @@ body {
 }
 
 .guest-register-prompt {
-  border: 1px dashed #f1bf8b;
-  border-radius: 10px;
-  background: #fff9f1;
+  border: 1px solid #111111;
+  border-radius: 0;
+  background: #ffffff;
   padding: 0.7rem;
   display: grid;
   gap: 0.55rem;
@@ -2402,7 +2429,7 @@ body {
 
 .guest-register-prompt p {
   margin: 0;
-  color: #8b5207;
+  color: #233247;
 }
 
 .guest-register-actions {
@@ -2543,10 +2570,63 @@ body {
   color: #184780;
 }
 
+.mk-checkout-page .checkout-account-notice {
+  border: 1px solid #111111;
+  border-radius: 0;
+  background: #ffffff;
+  color: #111111;
+  padding: 0.72rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.mk-checkout-page .checkout-account-notice strong {
+  font-size: 0.9rem;
+}
+
+.mk-checkout-page .checkout-account-notice p {
+  margin: 0;
+  color: #233247;
+  font-size: 0.83rem;
+  line-height: 1.35;
+}
+
+.mk-checkout-page .checkout-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.mk-checkout-page .checkout-account-notice a {
+  width: fit-content;
+  border: 1px solid #111111;
+  border-radius: 0;
+  background: #ffffff;
+  color: #111111;
+  padding: 0.42rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.mk-checkout-page .checkout-account-actions a:first-child,
+.mk-checkout-page .checkout-account-notice.registered a {
+  background: #111111;
+  color: #ffffff;
+}
+
+.mk-checkout-page .checkout-account-notice a:hover {
+  background: #242424;
+  border-color: #242424;
+  color: #ffffff;
+}
+
 .mk-checkout-page .guest-register-prompt {
   margin-top: 0.8rem;
-  border: 1px solid #9fc2ef;
-  background: #edf4ff;
+  border: 1px solid #111111;
+  border-radius: 0;
+  background: #ffffff;
 }
 
 .mk-checkout-page .guest-register-prompt p {
@@ -4767,7 +4847,7 @@ body {
 
   .desktop-gallery-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 1px;
     background: #ffffff;
   }
@@ -4782,8 +4862,7 @@ body {
   }
 
   .desktop-gallery-frame.featured {
-    grid-column: 1 / -1;
-    aspect-ratio: 1 / 1.18;
+    aspect-ratio: 3 / 4;
   }
 
   .desktop-gallery-frame img {
@@ -4857,6 +4936,7 @@ body {
   .color-image-btn,
   .mode-switch,
   .mode-switch button,
+  .account-view-tabs button,
   .delivery-switch,
   .delivery-switch button,
   .mk-checkout-page .delivery-switch button,
@@ -4922,6 +5002,7 @@ body {
   .item-row,
   .summary-panel,
   .account-card,
+  .account-view-tabs button,
   .checkout-form,
   .auth-card,
   .track-card,
@@ -4984,6 +5065,17 @@ body {
 
   .summary-panel {
     border-color: #111111;
+  }
+
+  .account-view-tabs button {
+    border-color: #111111;
+    color: #111111;
+    text-transform: uppercase;
+  }
+
+  .account-view-tabs button.active {
+    background: #111111;
+    color: #ffffff;
   }
 
   .checkout-btn,
