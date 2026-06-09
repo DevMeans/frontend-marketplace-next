@@ -54,6 +54,8 @@ function sanitizeCartItem(item: MarketplaceCartItem): MarketplaceCartItem | null
     displayVariantId: Number(item.displayVariantId || item.variantId),
     sourceVariantId: Number(item.sourceVariantId || item.variantId),
     isVirtualMarketplaceVariant: item.isVirtualMarketplaceVariant === true,
+    productImageUrl: item.productImageUrl || item.variantImageUrl || null,
+    variantImageUrl: item.variantImageUrl || item.productImageUrl || null,
     variantId,
     quantity,
     unitPrice: Number(item.unitPrice || 0),
@@ -170,6 +172,8 @@ export function MarketplaceCartProvider({ children }: { children: React.ReactNod
           merged.quantity += quantity;
           merged.availableStock = Number(variant.availableStock || 0);
           merged.unitPrice = Number(variant.price || merged.unitPrice || 0);
+          merged.productImageUrl = product.imageUrl || merged.productImageUrl || null;
+          merged.variantImageUrl = variant.imageUrl || product.imageUrl || merged.variantImageUrl || null;
           next[existingIndex] = merged;
           continue;
         }
@@ -178,7 +182,8 @@ export function MarketplaceCartProvider({ children }: { children: React.ReactNod
           cartKey,
           productId: Number(product.id),
           productName: String(product.name || 'Producto'),
-          productImageUrl: variant.imageUrl || product.imageUrl || null,
+          productImageUrl: product.imageUrl || variant.imageUrl || null,
+          variantImageUrl: variant.imageUrl || product.imageUrl || null,
           displayVariantId: Number(variant.id),
           variantId: sourceVariantId,
           sourceVariantId,

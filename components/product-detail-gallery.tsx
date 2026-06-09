@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MarketplaceImage } from '@/components/marketplace-image';
 import { buildProductImageAlt } from '@/lib/seo';
 
@@ -27,6 +27,9 @@ function getGalleryKey(image: GalleryImage): string {
 }
 
 export function ProductDetailGallery({ productName, images, fallbackImageUrl }: ProductDetailGalleryProps) {
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const [dragOffset, setDragOffset] = useState(0);
+
   const baseGalleryImages = useMemo<GalleryImage[]>(() => {
     const dedupe = new Set<string>();
     const list: GalleryImage[] = [];
@@ -59,10 +62,28 @@ export function ProductDetailGallery({ productName, images, fallbackImageUrl }: 
     return baseGalleryImages;
   }, [baseGalleryImages, selectedImageKey]);
 
-  const selectedImage = useMemo(
-    () => galleryImages.find((image) => getGalleryKey(image) === selectedImageKey) || galleryImages[0] || null,
-    [galleryImages, selectedImageKey],
+  const selectedIndex = Math.max(
+    0,
+    galleryImages.findIndex((image) => getGalleryKey(image) === selectedImageKey),
   );
+  const canSlide = galleryImages.length > 1;
+
+  const goToImage = useCallback((index: number) => {
+    if (!galleryImages.length) {
+      return;
+    }
+
+    const nextIndex = (index + galleryImages.length) % galleryImages.length;
+    setSelectedImageKey(getGalleryKey(galleryImages[nextIndex]));
+  }, [galleryImages]);
+
+  const goToPrevious = useCallback(() => {
+    goToImage(selectedIndex - 1);
+  }, [goToImage, selectedIndex]);
+
+  const goToNext = useCallback(() => {
+    goToImage(selectedIndex + 1);
+  }, [goToImage, selectedIndex]);
 
   useEffect(() => {
     if (!galleryImages.length) {
@@ -122,19 +143,105 @@ export function ProductDetailGallery({ productName, images, fallbackImageUrl }: 
           </div>
         ) : null}
 
-        <div className="main-image">
-          {selectedImage?.type === 'image' && selectedImage.url ? (
-            <MarketplaceImage
-              src={selectedImage.url}
-              alt={buildProductImageAlt(productName, 'imagen principal')}
-              width={980}
-              height={1220}
-              sizes="(max-width: 720px) calc(100vw - 92px), (max-width: 1200px) calc(100vw - 500px), 760px"
-              priority
-            />
+        <div
+          className="main-image"
+          onTouchStart={(event) => {
+            const touch = event.touches[0];
+            touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+            setDragOffset(0);
+          }}
+          onTouchMove={(event) => {
+            if (!canSlide || !touchStartRef.current) {
+              return;
+            }
+
+            const touch = event.touches[0];
+            if (!touch) {
+              return;
+            }
+
+            const deltaX = touch.clientX - touchStartRef.current.x;
+            const deltaY = touch.clientY - touchStartRef.current.y;
+
+            if (Math.abs(deltaX) < 8 || Math.abs(deltaX) < Math.abs(deltaY)) {
+              return;
+            }
+
+            setDragOffset(Math.max(-120, Math.min(120, deltaX)));
+          }}
+          onTouchEnd={(event) => {
+            if (!canSlide || !touchStartRef.current) {
+              touchStartRef.current = null;
+              setDragOffset(0);
+              return;
+            }
+
+            const touch = event.changedTouches[0];
+            if (!touch) {
+              touchStartRef.current = null;
+              return;
+            }
+
+            const deltaX = touch.clientX - touchStartRef.current.x;
+            const deltaY = touch.clientY - touchStartRef.current.y;
+            touchStartRef.current = null;
+            setDragOffset(0);
+
+            if (Math.abs(deltaX) < 42 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) {
+              return;
+            }
+
+            if (deltaX < 0) {
+              goToNext();
+            } else {
+              goToPrevious();
+            }
+          }}
+          onTouchCancel={() => {
+            touchStartRef.current = null;
+            setDragOffset(0);
+          }}
+        >
+          {galleryImages.length > 0 ? (
+            <div
+              className="main-image-track"
+              style={{
+                transform: `translate3d(calc(${-selectedIndex * 100}% + ${dragOffset}px), 0, 0)`,
+                transition: dragOffset ? 'none' : undefined,
+              }}
+            >
+              {galleryImages.map((image, index) => (
+                <div key={`main-${image.id}`} className="main-image-slide">
+                  {image.type === 'image' && image.url ? (
+                    <MarketplaceImage
+                      src={image.url}
+                      alt={buildProductImageAlt(productName, `imagen principal ${index + 1}`)}
+                      width={980}
+                      height={1220}
+                      sizes="(max-width: 720px) 100vw, (max-width: 1200px) calc(100vw - 500px), 760px"
+                      priority={index === 0}
+                    />
+                  ) : null}
+                </div>
+              ))}
+            </div>
           ) : (
             <div className="catalog-state">Sin imagen principal</div>
           )}
+
+          {canSlide ? (
+            <>
+              <button type="button" className="gallery-nav-btn gallery-nav-prev" onClick={goToPrevious} aria-label="Imagen anterior">
+                <span aria-hidden="true">‹</span>
+              </button>
+              <button type="button" className="gallery-nav-btn gallery-nav-next" onClick={goToNext} aria-label="Imagen siguiente">
+                <span aria-hidden="true">›</span>
+              </button>
+              <div className="gallery-counter" aria-live="polite">
+                {selectedIndex + 1}/{galleryImages.length}
+              </div>
+            </>
+          ) : null}
         </div>
       </div>
     </div>

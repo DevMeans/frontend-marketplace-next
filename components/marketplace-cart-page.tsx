@@ -7,6 +7,7 @@ import { formatCurrencyPEN } from '@/lib/format';
 import { getCheckoutPaymentMethods } from '@/lib/marketplace-api';
 import { useMarketplaceCart } from '@/lib/marketplace-cart-context';
 import type { MarketplaceCartItem, MarketplaceCheckoutPaymentMethod } from '@/lib/types';
+import { MarketplaceImage } from '@/components/marketplace-image';
 
 interface GroupedCartProduct {
   productId: number;
@@ -140,35 +141,85 @@ export function MarketplaceCartPageClient() {
           <div className="cart-groups">
             {groupedProducts.map((group) => (
               <article key={group.productId} className="product-group">
-                <header>
-                  <h2>{group.productName}</h2>
+                <header className="product-group-head">
+                  <div className="cart-product-thumb">
+                    {group.productImageUrl ? (
+                      <MarketplaceImage
+                        src={group.productImageUrl}
+                        alt={group.productName}
+                        width={92}
+                        height={112}
+                        sizes="92px"
+                      />
+                    ) : (
+                      <span>{group.productName.slice(0, 1)}</span>
+                    )}
+                  </div>
+                  <div>
+                    <h2>{group.productName}</h2>
+                    <p>{group.items.length} variante(s) en pedido</p>
+                  </div>
                 </header>
+                <div className="cart-table-head" aria-hidden="true">
+                  <span className="cart-table-variant-head">Variante</span>
+                  <span>Disponibilidad</span>
+                  <span>Precio</span>
+                  <span>Cantidad</span>
+                  <span>Importe</span>
+                  <span></span>
+                </div>
                 <div className="items-list">
                   {group.items.map((item) => (
                     <div key={item.cartKey} className="item-row">
                       <div className="variant-meta">
-                        <strong>{item.colorName} / {item.sizeName}</strong>
-                        <p>SKU: {item.sku}</p>
-                        <p>Precio: {formatCurrencyPEN(item.unitPrice)}</p>
-                        <p className={`pending ${hasPendingConfirmation(item) ? 'has-pending' : ''}`}>
-                          {getAvailabilityMessage(item)}
-                        </p>
+                        <div className="cart-variant-thumb">
+                          {item.variantImageUrl || item.productImageUrl || group.productImageUrl ? (
+                            <MarketplaceImage
+                              src={item.variantImageUrl || item.productImageUrl || group.productImageUrl || ''}
+                              alt={`${group.productName} ${item.colorName} ${item.sizeName}`}
+                              width={54}
+                              height={64}
+                              sizes="54px"
+                            />
+                          ) : (
+                            <span>{item.colorName.slice(0, 1)}</span>
+                          )}
+                        </div>
+                        <div className="variant-text">
+                          <strong>{item.colorName} / {item.sizeName}</strong>
+                        </div>
+                      </div>
+
+                      <p className={`pending ${hasPendingConfirmation(item) ? 'has-pending' : ''}`}>
+                        {getAvailabilityMessage(item)}
+                      </p>
+
+                      <div className="cart-price-cell">
+                        <span>Precio</span>
+                        <p>{formatCurrencyPEN(item.unitPrice)}</p>
                       </div>
 
                       <div className="item-actions">
+                        <label htmlFor={`cart-qty-${item.cartKey}`}>Cantidad</label>
                         <input
+                          id={`cart-qty-${item.cartKey}`}
                           type="number"
                           min={0}
                           value={item.quantity}
                           onChange={(event) => cart.updateQuantity(item.cartKey, Number(event.target.value))}
                         />
+                      </div>
+
+                      <div className="cart-total-cell">
+                        <span>Importe</span>
                         <p className="line-total">
                           {formatCurrencyPEN(item.quantity * item.unitPrice)}
                         </p>
-                        <button type="button" onClick={() => cart.removeVariant(item.cartKey)}>
-                          Quitar
-                        </button>
                       </div>
+
+                      <button type="button" className="remove-line-btn" onClick={() => cart.removeVariant(item.cartKey)}>
+                        Quitar
+                      </button>
                     </div>
                   ))}
                 </div>

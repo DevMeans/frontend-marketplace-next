@@ -67,6 +67,7 @@ export interface MarketplaceCartItem {
   productId: number;
   productName: string;
   productImageUrl?: string | null;
+  variantImageUrl?: string | null;
   displayVariantId: number;
   variantId: number;
   sourceVariantId?: number;

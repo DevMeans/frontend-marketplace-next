@@ -6,7 +6,8 @@ import { getProducts } from '@/lib/marketplace-api';
 import { absoluteUrl, buildMarketplaceProductPath } from '@/lib/seo';
 import type { MarketplaceCatalogProduct, MarketplaceCatalogResponse, PublicProductFilters } from '@/lib/types';
 
-export const revalidate = 120;
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 const defaultSocialImage = absoluteUrl('/opengraph-image');
 
 export const metadata: Metadata = {
@@ -261,7 +262,7 @@ export default async function MarketplacePage(props: MarketplacePageProps) {
               </summary>
 
               <div className="filters-advanced">
-                <div className="filter-block">
+                <div className="filter-block color-filter-block">
                   <span>Color</span>
                   <div className="option-list">
                     <label className="option-choice">
@@ -285,7 +286,7 @@ export default async function MarketplacePage(props: MarketplacePageProps) {
                   </div>
                 </div>
 
-                <div className="filter-block">
+                <div className="filter-block size-filter-block">
                   <span>Talla</span>
                   <div className="option-list">
                     <label className="option-choice">
@@ -306,7 +307,7 @@ export default async function MarketplacePage(props: MarketplacePageProps) {
                   </div>
                 </div>
 
-                <div className="filter-block">
+                <div className="filter-block availability-block">
                   <span>Disponibilidad</span>
                   <div className="availability-group">
                     <label className="availability-choice">

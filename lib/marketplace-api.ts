@@ -125,11 +125,11 @@ function authHeaders(token?: string | null): HeadersInit {
 
 export async function getProducts(filters: PublicProductFilters = {}): Promise<MarketplaceCatalogResponse> {
   const query = toQuery(filters);
-  return requestJson<MarketplaceCatalogResponse>(`/products?${query}`, {}, { revalidateSeconds: 120 });
+  return requestJson<MarketplaceCatalogResponse>(`/products?${query}`, {}, { cache: 'no-store' });
 }
 
 export async function getProductById(id: number): Promise<MarketplaceCatalogProduct> {
-  return requestJson<MarketplaceCatalogProduct>(`/products/${id}`, {}, { revalidateSeconds: 120 });
+  return requestJson<MarketplaceCatalogProduct>(`/products/${id}`, {}, { cache: 'no-store' });
 }
 
 export async function getStores(): Promise<MarketplacePublicStore[]> {

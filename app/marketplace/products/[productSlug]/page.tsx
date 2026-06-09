@@ -16,7 +16,8 @@ import {
 } from '@/lib/seo';
 import type { MarketplaceCatalogProduct } from '@/lib/types';
 
-export const revalidate = 120;
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 interface ProductPageProps {
   params: Promise<{ productSlug: string }>;
